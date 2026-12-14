@@ -63,6 +63,25 @@ Der vollständige Plan steht in [docs/plan.md](docs/plan.md), die Änderungen je
   API-Aufruf wird serverseitig geprüft. Einzige Ausnahme ist das Rückmeldeformular: Es ist nur
   über den 32-stelligen Link erreichbar; falsche Links werden gebremst (Brute-Force-Schutz).
 
+## MCP-Schnittstelle für KI-Assistenten
+
+Die App bietet einen MCP-Server (Model Context Protocol, Streamable HTTP) unter
+`https://<nextcloud>/index.php/apps/donationreceipts/mcp`. Ein Admin schaltet ihn unter
+*Verwaltung → Spendenbescheinigungen* ein (standardmäßig aus).
+
+- **Anmeldung** mit einem Nextcloud-App-Passwort des Mitglieds (`Authorization: Bearer <App-Passwort>`
+  oder Basic). Der Assistent arbeitet als dieser Nutzer; nur Mitglieder der berechtigten Gruppe kommen
+  hinein.
+- **Werkzeuge** (alle lesend): `get_overview`, `list_campaigns`, `get_campaign`, `search_sponsors`,
+  `get_sponsor`, `list_pledges`, `list_email_replies`, `search_donors`, `get_donor`, `list_receipts`.
+  **Schreibend** nur `create_sponsor` (neuer möglicher Sponsor; gleiche Prüfung wie im Formular,
+  vorhandene E-Mail-Adresse wird abgelehnt). Es werden keine Mails verschickt.
+- **Protokoll**: MCP 2026-07-28 (ohne Sitzung) und die älteren Fassungen 2025-11-25, 2025-06-18,
+  2025-03-26 mit `initialize`. Antworten immer als JSON, kein SSE.
+- Beispiel Claude Code:
+  `claude mcp add --transport http spendenbescheinigungen https://<nextcloud>/index.php/apps/donationreceipts/mcp --header "Authorization: Bearer <App-Passwort>"`
+- claude.ai (Web/Mobil) als Connector geht nicht: dafür wäre eine OAuth-Anmeldung nötig.
+
 ## Voraussetzungen
 
 - Nextcloud 32 bis 35, PHP ≥ 8.1 (Nextcloud 35 selbst verlangt PHP ≥ 8.3)

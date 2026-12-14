@@ -4,6 +4,20 @@ Alle Änderungen der App, neueste zuerst. Versionen nach [SemVer](https://semver
 Fehlerbehebung erhöht die dritte Stelle, neue Funktionen die zweite, mit der Abnahme kommt 1.0.0.
 Jede Version hat einen Git-Tag `v<version>`.
 
+## 0.22.0 – 2026-12-14
+
+- **MCP-Schnittstelle für KI-Assistenten** (z. B. Claude Code) unter
+  `/index.php/apps/donationreceipts/mcp`, von Admins einzuschalten (Verwaltung →
+  Spendenbescheinigungen, standardmäßig aus; dort auch Adresse und Anleitung).
+  - Anmeldung mit Nextcloud-App-Passwort (Bearer oder Basic), Zugriff als der jeweilige Nutzer,
+    nur für Mitglieder der berechtigten Gruppe.
+  - Lesend: Übersicht, Aktionen (mit Sponsoren und Stand), mögliche Sponsoren mit letzter
+    Rückmeldung, Zusagen, E-Mail-Antworten, Spender, Zuwendungsbestätigungen.
+  - Schreibend nur: neuen möglichen Sponsor anlegen (`create_sponsor`, Prüfung wie im Formular,
+    keine doppelte E-Mail-Adresse). Keine Mails, keine Änderungen an Bestehendem.
+  - MCP 2026-07-28 (ohne Sitzung) und ältere Fassungen mit `initialize`; Prüfung der
+    MCP-Header und des `Origin`; Zugriffe im Nextcloud-Protokoll; Begrenzung 600 Anfragen / 10 Min.
+
 ## 0.21.0 – 2026-11-17
 
 - **Erledigte E-Mail-Antworten aus dem Posteingang** (Einstellungen → Mail Sponsoren, abschaltbar,

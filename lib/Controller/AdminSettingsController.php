@@ -26,6 +26,14 @@ class AdminSettingsController extends Controller {
         parent::__construct($appName, $request);
     }
 
+    /**
+     * Switches the MCP endpoint for AI assistants on or off.
+     */
+    public function setMcp(bool $enabled): JSONResponse {
+        $this->accessService->setMcpEnabled($enabled);
+        return new JSONResponse(['enabled' => $enabled]);
+    }
+
     public function setGroup(string $groupId): JSONResponse {
         if ($groupId !== '' && !$this->groupManager->groupExists($groupId)) {
             return new JSONResponse(['error' => 'Gruppe existiert nicht'], Http::STATUS_BAD_REQUEST);

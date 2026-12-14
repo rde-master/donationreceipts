@@ -250,3 +250,7 @@ export async function getSponsorOverview() {
 export async function importSponsorRows(rows, dryRun) {
 	return (await axios.post(base('/sponsors/import-csv'), { rows, dryRun })).data.results
 }
+
+export async function setMcpEnabled(enabled) {
+	return (await axios.put(base('/admin/mcp'), { enabled })).data
+}

@@ -71,6 +71,12 @@ return [
         ['name' => 'reply#test', 'url' => '/api/replies/test', 'verb' => 'POST'],
         ['name' => 'reply#update', 'url' => '/api/replies/{id}', 'verb' => 'PUT', 'requirements' => ['id' => '\d+']],
 
+        // MCP endpoint for AI assistants (Streamable HTTP, POST only)
+        ['name' => 'mcp#handle', 'url' => '/mcp', 'verb' => 'POST'],
+        ['name' => 'mcp#notAllowed', 'url' => '/mcp', 'verb' => 'GET', 'postfix' => 'get'],
+        ['name' => 'mcp#notAllowed', 'url' => '/mcp', 'verb' => 'DELETE', 'postfix' => 'delete'],
+
+        ['name' => 'adminSettings#setMcp', 'url' => '/api/admin/mcp', 'verb' => 'PUT'],
         ['name' => 'adminSettings#setGroup', 'url' => '/api/admin/group', 'verb' => 'PUT'],
 
         // public response form for sponsors (no login)

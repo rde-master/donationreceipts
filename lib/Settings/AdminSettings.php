@@ -8,6 +8,7 @@ use OCA\DonationReceipts\AppInfo\Application;
 use OCA\DonationReceipts\Service\AccessService;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
+use OCP\IURLGenerator;
 use OCP\Settings\ISettings;
 use OCP\Util;
 
@@ -19,11 +20,16 @@ class AdminSettings implements ISettings {
     public function __construct(
         private AccessService $accessService,
         private IInitialState $initialState,
+        private IURLGenerator $urlGenerator,
     ) {
     }
 
     public function getForm(): TemplateResponse {
         $this->initialState->provideInitialState('allowed-group', $this->accessService->getAllowedGroup());
+        $this->initialState->provideInitialState('mcp', [
+            'enabled' => $this->accessService->isMcpEnabled(),
+            'url' => $this->urlGenerator->linkToRouteAbsolute(Application::APP_ID . '.mcp.handle'),
+        ]);
         Util::addScript(Application::APP_ID, Application::APP_ID . '-admin');
         return new TemplateResponse(Application::APP_ID, 'admin');
     }
