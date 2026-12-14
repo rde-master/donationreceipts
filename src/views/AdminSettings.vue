@@ -9,7 +9,7 @@
 		</NcSettingsSection>
 
 		<NcSettingsSection name="MCP-Schnittstelle für KI-Assistenten"
-			description="Erlaubt KI-Assistenten wie Claude Code, die Daten der App zu lesen und neue mögliche Sponsoren anzulegen – im Namen des jeweiligen Nutzers und nur für Mitglieder der berechtigten Gruppe.">
+			description="Erlaubt KI-Assistenten wie Claude Code, die Daten der App zu lesen sowie neue mögliche Sponsoren und Vorlagen für Anschreiben anzulegen – im Namen des jeweiligen Nutzers und nur für Mitglieder der berechtigten Gruppe.">
 			<NcCheckboxRadioSwitch :model-value="mcp.enabled"
 				type="switch"
 				:loading="savingMcp"
@@ -41,8 +41,9 @@
 					</li>
 				</ol>
 				<p class="dr-mcp-hint">
-					Lesen können Assistenten alles, was das Mitglied in der App sieht; ändern lässt sich nur
-					eines: neue mögliche Sponsoren anlegen. Es werden keine Mails verschickt. Jeder Zugriff wird
+					Lesen können Assistenten alles, was das Mitglied in der App sieht; ändern lässt sich nur:
+					neue mögliche Sponsoren und neue Vorlagen für Anschreiben anlegen. Bestehendes wird nicht
+					geändert, und es werden keine Mails verschickt. Jeder Zugriff wird
 					im Nextcloud-Protokoll vermerkt.
 				</p>
 			</template>

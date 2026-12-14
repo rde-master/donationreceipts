@@ -12,9 +12,12 @@ Jede Version hat einen Git-Tag `v<version>`.
   - Anmeldung mit Nextcloud-App-Passwort (Bearer oder Basic), Zugriff als der jeweilige Nutzer,
     nur für Mitglieder der berechtigten Gruppe.
   - Lesend: Übersicht, Aktionen (mit Sponsoren und Stand), mögliche Sponsoren mit letzter
-    Rückmeldung, Zusagen, E-Mail-Antworten, Spender, Zuwendungsbestätigungen.
+    Rückmeldung, Zusagen, E-Mail-Antworten, Spender, Zuwendungsbestätigungen, Vorlagen für
+    Anschreiben (mit Platzhaltern).
   - Schreibend nur: neuen möglichen Sponsor anlegen (`create_sponsor`, Prüfung wie im Formular,
-    keine doppelte E-Mail-Adresse). Keine Mails, keine Änderungen an Bestehendem.
+    keine doppelte E-Mail-Adresse) und neue Vorlage für Anschreiben anlegen
+    (`create_letter_template`, Text oder einfaches HTML, kein doppelter Name, Hinweis wenn `{link}`
+    fehlt). Keine Mails, keine Änderungen an Bestehendem.
   - MCP 2026-07-28 (ohne Sitzung) und ältere Fassungen mit `initialize`; Prüfung der
     MCP-Header und des `Origin`; Zugriffe im Nextcloud-Protokoll; Begrenzung 600 Anfragen / 10 Min.
 

@@ -73,9 +73,10 @@ Die App bietet einen MCP-Server (Model Context Protocol, Streamable HTTP) unter
   oder Basic). Der Assistent arbeitet als dieser Nutzer; nur Mitglieder der berechtigten Gruppe kommen
   hinein.
 - **Werkzeuge** (alle lesend): `get_overview`, `list_campaigns`, `get_campaign`, `search_sponsors`,
-  `get_sponsor`, `list_pledges`, `list_email_replies`, `search_donors`, `get_donor`, `list_receipts`.
-  **Schreibend** nur `create_sponsor` (neuer möglicher Sponsor; gleiche Prüfung wie im Formular,
-  vorhandene E-Mail-Adresse wird abgelehnt). Es werden keine Mails verschickt.
+  `get_sponsor`, `list_pledges`, `list_email_replies`, `search_donors`, `get_donor`, `list_receipts`,
+  `list_letter_templates`. **Schreibend** nur `create_sponsor` (neuer möglicher Sponsor; gleiche
+  Prüfung wie im Formular, vorhandene E-Mail-Adresse wird abgelehnt) und `create_letter_template`
+  (neue Vorlage für Anschreiben; gleicher Name wird abgelehnt). Es werden keine Mails verschickt.
 - **Protokoll**: MCP 2026-07-28 (ohne Sitzung) und die älteren Fassungen 2025-11-25, 2025-06-18,
   2025-03-26 mit `initialize`. Antworten immer als JSON, kein SSE.
 - Beispiel Claude Code:

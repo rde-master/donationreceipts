@@ -7,14 +7,17 @@ namespace OCA\DonationReceipts\Mcp;
 use OCA\DonationReceipts\Db\Campaign;
 use OCA\DonationReceipts\Db\Donor;
 use OCA\DonationReceipts\Db\Inquiry;
+use OCA\DonationReceipts\Db\LetterTemplate;
 use OCA\DonationReceipts\Db\Receipt;
 use OCA\DonationReceipts\Db\Reply;
 use OCA\DonationReceipts\Db\Sponsor;
 use OCA\DonationReceipts\Db\SponsorMapper;
 use OCA\DonationReceipts\Exception\ValidationException;
+use OCA\DonationReceipts\Mail\MailHtml;
 use OCA\DonationReceipts\Service\CampaignService;
 use OCA\DonationReceipts\Service\DonorService;
 use OCA\DonationReceipts\Service\InquiryService;
+use OCA\DonationReceipts\Service\LetterTemplateService;
 use OCA\DonationReceipts\Service\ReceiptService;
 use OCA\DonationReceipts\Service\ReplyService;
 use OCA\DonationReceipts\Service\SponsorService;
@@ -25,8 +28,9 @@ use OCP\IDateTimeZone;
 use Psr\Log\LoggerInterface;
 
 /**
- * The tools of the MCP endpoint. Everything is readable; the only change
- * possible is creating a possible sponsor (same checks as the form). Data
+ * The tools of the MCP endpoint. Everything is readable; the only changes
+ * possible are creating a possible sponsor and creating a letter template
+ * (same checks as the forms). Data
  * goes through the app's services, so the same rules apply as in the app.
  */
 class McpTools {
@@ -58,6 +62,7 @@ class McpTools {
         private DonorService $donors,
         private ReceiptService $receipts,
         private StatsService $stats,
+        private LetterTemplateService $letterTemplates,
         private IDateTimeZone $timeZone,
         private LoggerInterface $logger,
     ) {
@@ -167,6 +172,26 @@ class McpTools {
                     'limit' => $limit,
                 ]),
                 'annotations' => $read,
+            ],
+            [
+                'name' => 'list_letter_templates',
+                'title' => 'Vorlagen für Anschreiben',
+                'description' => 'Die Vorlagen für Anschreiben an mögliche Sponsoren (Betreff und Text mit Platzhaltern) und die verfügbaren Platzhalter.',
+                'inputSchema' => $object([]),
+                'annotations' => $read,
+            ],
+            [
+                'name' => 'create_letter_template',
+                'title' => 'Vorlage für Anschreiben anlegen',
+                'description' => 'Legt eine neue Vorlage für Anschreiben an mögliche Sponsoren an; beim Versand in der App kann man sie auswählen. Es wird nichts verschickt. '
+                    . 'Platzhalter in geschweiften Klammern, z. B. {anrede}, {aktion}, {verein}; {link} (oder {linkknopf} als Knopf) ist der persönliche Rückmelde-Link und gehört in jedes Anschreiben. '
+                    . 'Text als normaler Text (Leerzeile = neuer Absatz) oder einfaches HTML (p, br, strong, em, ul/ol, a). Eine Vorlage mit gleichem Namen wird abgelehnt.',
+                'inputSchema' => $object([
+                    'name' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Name der Vorlage, z. B. „Anfrage Sommerfest“'],
+                    'subject' => ['type' => 'string', 'maxLength' => 255, 'description' => 'Betreff, Platzhalter erlaubt, z. B. „Ihre Unterstützung für {aktion}“'],
+                    'body' => ['type' => 'string', 'maxLength' => 50000, 'description' => 'Text der Mail mit Platzhaltern'],
+                ], ['name', 'subject', 'body']),
+                'annotations' => ['readOnlyHint' => false, 'destructiveHint' => false, 'idempotentHint' => false, 'openWorldHint' => false],
             ],
             [
                 'name' => 'create_sponsor',
@@ -430,6 +455,43 @@ class McpTools {
         ], $uid);
         $this->logger->info("MCP: {$uid} created possible sponsor {$sponsor->getId()}", ['app' => 'donationreceipts']);
         return ['created' => true] + $this->sponsorBrief($sponsor) + ['salutation' => SponsorTemplate::salutation($sponsor)];
+    }
+
+    private function toolListLetterTemplates(): array {
+        return [
+            'templates' => array_map(static fn (LetterTemplate $t) => [
+                'id' => $t->getId(),
+                'name' => $t->getName(),
+                'subject' => $t->getSubject(),
+                'body' => MailHtml::toText(MailHtml::fromStored((string)$t->getBody())),
+            ], $this->letterTemplates->list()),
+            'placeholders' => SponsorTemplate::PLACEHOLDERS,
+        ];
+    }
+
+    private function toolCreateLetterTemplate(McpArguments $args, string $uid): array {
+        $name = $args->requireString('name');
+        foreach ($this->letterTemplates->list() as $existing) {
+            if (mb_strtolower(trim($existing->getName())) === mb_strtolower($name)) {
+                throw new McpToolException("Es gibt schon eine Vorlage „{$existing->getName()}“ (ID {$existing->getId()}). Bitte einen anderen Namen wählen. Nichts angelegt.");
+            }
+        }
+        $body = $args->requireString('body');
+        if (mb_strlen($body) > 50000) {
+            throw new McpToolException('Der Text ist zu lang (höchstens 50 000 Zeichen).');
+        }
+        // plain text (blank line = paragraph) becomes the editor's HTML; HTML is sanitized by the service
+        $template = $this->letterTemplates->create($name, $args->requireString('subject'), MailHtml::fromStored($body));
+        $this->logger->info("MCP: {$uid} created letter template {$template->getId()}", ['app' => 'donationreceipts']);
+        $hasLink = preg_match('/\{link(knopf)?\}/', (string)$template->getBody()) === 1;
+        return [
+            'created' => true,
+            'id' => $template->getId(),
+            'name' => $template->getName(),
+            'subject' => $template->getSubject(),
+            'body' => MailHtml::toText((string)$template->getBody()),
+            'warning' => $hasLink ? null : 'Der Text enthält weder {link} noch {linkknopf} – ohne Link können Sponsoren nicht über das Formular antworten.',
+        ];
     }
 
     // --- shapes ---
