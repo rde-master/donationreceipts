@@ -45,5 +45,13 @@
     "globals": "^17.13.0",
     "sass": "^1.106.1",
     "vite": "^7.3.7"
+  },
+  "overrides": {
+    "@vue/language-core": {
+      "minimatch": "^11.0.8"
+    },
+    "webdav": {
+      "minimatch": "^11.0.8"
+    }
   }
 }
